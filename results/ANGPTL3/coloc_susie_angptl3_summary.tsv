@@ -1,0 +1,2 @@
+gene	ld_source	nsnps	hit1	hit2	PP.H0.abf	PP.H1.abf	PP.H2.abf	PP.H3.abf	PP.H4.abf	idx1	idx2	gwas_converged	eqtl_converged	gwas_L	eqtl_L	gwas_n_cs	eqtl_n_cs	gwas_coverage	eqtl_coverage	gwas_ld_s	eqtl_ld_s
+ANGPTL3	ukb	4185	1_62911341_C_T	1_63130431_T_C	3.14149175089488e-190	3.85410454940418e-24	3.75349906005004e-167	0.459412722951855	0.540587277048144	1	1	TRUE	TRUE	10	10	1	1	0.95	0.95	0.00324154885864851	0.00716145839874736

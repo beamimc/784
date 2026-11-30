@@ -1,0 +1,2 @@
+Gene	GWAS_LD_s	eQTL_LD_s	GWAS_outliers	eQTL_outliers	GWAS_max_abs_z	eQTL_max_abs_z	GWAS_CS	eQTL_CS	LD_PSD_warning
+PCSK9	0.015	0.007	0	0	40.4	3.7	18	0	TRUE

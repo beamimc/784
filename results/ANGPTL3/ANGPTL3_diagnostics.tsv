@@ -1,0 +1,2 @@
+Gene	GWAS_LD_s	eQTL_LD_s	GWAS_outliers	eQTL_outliers	GWAS_max_abs_z	eQTL_max_abs_z	GWAS_CS	eQTL_CS	LD_PSD_warning
+ANGPTL3	0.003241549	0.007161458	0	0	28.1	11.7	1	1	TRUE
