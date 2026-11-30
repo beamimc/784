@@ -1,0 +1,3 @@
+dataset	n_snps	s	kriging_outliers
+GWAS	2287	0.0634886103226421	32
+eQTL_marginal	2287	0.006275116422858	9
