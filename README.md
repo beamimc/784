@@ -31,7 +31,7 @@ Do one gene per job. In everything below, replace `X/Y/ONYEN` with your own path
  
 For each of your 2 genes you need the **chromosome and hg19 TSS**:
  
-1. Go to **https://grch37.ensembl.org**. Use this GRCh37 site, *not* the default ensembl.org, which is GRCh38.
+1. Go to **https://grch37.ensembl.org**. Use this GRCh37 site, *not* the default ensembl.org, which is GRCh38. **Note:** If you're using different data, your files all need to use the same human reference genome build. If your data have mismatching builds, liftover can be used to convert coordinates between the builds.
 2. Search the gene and open its page. Near the top it says `Location: Chromosome <chr>: <start>-<end> <forward|reverse> strand`.
 3. TSS = **start** if forward (+) strand, **end** if reverse (−) strand.
 4. Window = **TSS − 1,000,000 to TSS + 1,000,000**.
