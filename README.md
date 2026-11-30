@@ -1,6 +1,6 @@
 # 784: GWAS–eQTL colocalization and disease gene prioritization
  
-Group project: Abbey Skinner, Heming Pei, Bea Campillo, Marisa Lange.
+Group project: Abbey Skinner, Bea Campillo, Heming Pei, Marisa Lange.
  
 We test whether known LDL-cholesterol genes are picked up by colocalizing the **LDL GWAS** (GLGC 2021, European ancestry) with **liver eQTL** data (Broadaway et al. 2024 meta-analysis, marginal results), using **coloc.abf** (one causal variant per trait) and **coloc + SuSiE** (several causal variants, with UK Biobank LD). Each person runs two genes.
  
@@ -227,6 +227,7 @@ Through the website: **Add file → Upload files**.
 | coloc.abf reads Abbey's files or "File not found" | `DIR` in `run_coloc_Abbey.R` not changed | Step 5 |
 | eQTL `_only` file has 1 line | Gene symbol not found in the eQTL file | `cut -f13 eqtl_liver_<gene>_region.tsv \| sort -u \| grep -i <gene>` |
 | Job stopped at the time limit | Usually SuSiE not converging | Check `LD consistency s`; raise `--time` |
+| `error: Detected [#] oom_kill events in StepId=...Some of the step tasks have been OOM Killed.` | Not enough memory assigned to run script | Increase mem |
  
 The 1000 Genomes LD option still exists (`LD_SOURCE <- "1kg"` in `run_coloc_susie.R`, plus `03.get_LD_ref.sh` and `module load plink/1.90b6.21`; the default `plink` module is PLINK 2 and won't work). We use UK Biobank LD because it fits the GWAS much better (s ≈ 0.01 vs ≈ 0.2).
  
