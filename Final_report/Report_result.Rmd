@@ -309,9 +309,9 @@ We grouped the genes based on the consistency of colocalization results across t
 
 ```{r sort1-regional, echo=FALSE, fig.align="center", out.width="90%", fig.cap="Regional association plots for the SORT1 locus."}
 
-knitr::include_graphics("results/sort1_ukb_regional_manhattan.png")
+knitr::include_graphics("../results/sort1_ukb_regional_manhattan.png")
 
-knitr::include_graphics("results/sort1_coloc_abf.png")
+knitr::include_graphics("../results/sort1_coloc_abf.png")
 
 ```
 
@@ -325,8 +325,8 @@ By accounting for multiple genetic signals, SuSiE identified colocalizing signal
 
 ```{r angptl3-results, echo=FALSE, out.width="49%", fig.show="hold", fig.align="center", fig.cap="Regional association patterns and colocalization results at the ANGPTL3 locus."}
 knitr::include_graphics(c(
-  "results/ANGPTL3/angptl3_ukb_regional_manhattan.png",
-  "results/ANGPTL3/angptl3_ukb_pp_comparison.png"
+  "../results/ANGPTL3/angptl3_ukb_regional_manhattan.png",
+  "../results/ANGPTL3/angptl3_ukb_pp_comparison.png"
 ))
 ```
 
@@ -334,10 +334,10 @@ Both methods provided suggestive evidence of colocalization, but neither could c
 
 ### PCSK9 and CYP7A1: GWAS-Specific Association Patterns
 
-```{r pcsk9-results, echo=FALSE, out.width="49%", fig.show="hold", fig.align="center", fig.cap="Regional association patterns and colocalization results at the ANGPTL3 locus."}
+```{r pcsk9-results, echo=FALSE, out.width="49%", fig.show="hold", fig.align="center", fig.cap="Regional association patterns and colocalization results at the PCSK9 locus."}
 knitr::include_graphics(c(
-  "results/PCSK9/pcsk9_ukb_regional_manhattan.png",
-  "results/PCSK9/pcsk9_ukb_pp_comparison.png"
+  "../results/PCSK9/pcsk9_ukb_regional_manhattan.png",
+  "../results/PCSK9/pcsk9_ukb_pp_comparison.png"
 ))
 ```
 
@@ -349,8 +349,8 @@ Despite strong GWAS associations, limited liver eQTL signals prevented signal-le
 
 ```{r sort1-sensitivity, echo=FALSE, out.width="49%",fig.show="hold", fig.align="center", fig.cap="Sensitivity analysis for SORT1 using Coloc ABF (left) and Coloc-SuSiE (right)."}
 knitr::include_graphics(c(
-  "results/coloc_sort1_sensitivity.png",
-  "results/coloc_susie_sort1_sensitivity.png"
+  "../coloc_sort1_sensitivity.png",
+  "../coloc_susie_sort1_sensitivity.png"
 ))
 ```
 
