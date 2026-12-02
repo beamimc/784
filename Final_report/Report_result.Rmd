@@ -9,7 +9,7 @@ output: html_document
 
 High low-density lipoprotein cholesterol (LDL-C) is a known risk factor for cardiovascular disease. The liver plays a central role in regulating circulating LDL-C levels through processes such as LDL uptake and cholesterol metabolism. Therefore, identifying genes whose expression in the liver is associated with changes in LDL-C levels could help us understand the molecular mechanisms underlying cardiovascular disease and identify potential therapeutic targets.
 
-Genome Wide Association Studies (GWAS) are used to identify genomic variants (single nucleotide polymorphisms, SNPs) that are associated with a particular trait, for example, a disease or a quantitative phenotype (e.g. LDL). This method tests common variants among large populations of individuals and identify variants that occur at different frequencies or are associated with differences in the trait of interest. However, identifying the causal variants underlying GWAS associations is challenging. Due to linkage disequilibrium (LD), variants that are close to each other tend to be inherited together and are therefore often correlated.As a result, when one variant is associated with a trait, other variants in LD with it may also show an association, which makes it difficult to determine which specific variant is responsible one. 
+Genome Wide Association Studies (GWAS) are used to identify genomic variants (single nucleotide polymorphisms, SNPs) that are associated with a particular trait, for example, a disease or a quantitative phenotype (e.g. LDL). This method tests common variants among large populations of individuals and identify variants that occur at different frequencies or are associated with differences in the trait of interest. However, identifying the causal variants underlying GWAS associations is challenging. Due to linkage disequilibrium (LD), variants that are close to each other tend to be inherited together and are therefore often correlated. As a result, when one variant is associated with a trait, other variants in LD with it may also show an association, which makes it difficult to determine which specific variant is responsible one. 
 
 Another issue is that most variants fall in non-coding regions, so it is not trivial to assess which gene is being affected. Non-coding variants may fall within regulatory regions, such as enhancers or promoters, and influence the expression of genes located either nearby or further away. Additionally, an associated genomic region may contain several genes, making it difficult to identify the gene related to the GWAS signal.
 
@@ -52,6 +52,8 @@ The table below summarizes the two datasets.
 | File | `LDL_INV_EUR_HRC_1KGP3_others_ALL.meta.singlevar.results.gz` | `Liver_eQTL_Meta_Marginal_20240530.tar.gz` (one file per chromosome) |
 
 Table: Summary of the GWAS and eQTL datasets.
+
+The table below explains the reasoning for selecting the 10 genes that we are investigating.
 
 | Gene | Chr | Reason for selection |
 |:-----|:---:|:---------------------|
@@ -155,7 +157,7 @@ all_summaries <- list()
   print(res)
 ```
 
-One main limitation of `coloc` is that it assumes there is at most one causal variant per trait. This is not always true in practice and unfortunately `coloc` will not be able to uncover if there is more than one causal variant present. In order to combat this, we will run `coloc` with the addition of SuSiE. SuSiE stands for the sum of single effects and is an improvement on `coloc` as it allows for several causal variants per trait. It does this by identifying distinct signals (credible sets) in both GWAS and eQTL and then tests each pair of them using `coloc`. In order to identify the signals, we need to pre-specify a linkage disequilibrium (LD) matrix that matches the population of interest. For this project, we use British-ancestry LD matrices subsetted by Alkes Price group originally from the UK Biobank.
+One main limitation of `coloc` is that it assumes there is at most one causal variant per trait. This is not always true in practice and unfortunately `coloc` will not be able to uncover if there is more than one causal variant present. In order to combat this, we will run `coloc` with the addition of SuSiE. SuSiE is an improvement on `coloc` as it allows for several causal variants per trait. It does this by identifying distinct signals (credible sets) in both GWAS and eQTL and then tests each pair of them using `coloc`. In order to identify the signals, we need to pre-specify a linkage disequilibrium (LD) matrix that matches the population of interest. For this project, we use British-ancestry LD matrices subsetted by Alkes Price group originally from the UK Biobank.
 
 The code to run SuSiE is a bit more complex than the above `coloc` code so we will not include that in this report. The main function that runs SuSiE is `coloc.susie()`. To see the code we ran, navigate to 01.coloc_susie_Marisa.R in our github (see Code availability below). We ran this code on all 10 of our genes. Note that if no signals were found in eQTL, then SuSiE was not run for that gene as there are no pairs of GWAS x eQTL to match. 
 
