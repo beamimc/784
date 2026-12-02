@@ -398,5 +398,5 @@ Some genomic regions had substantial gaps in variant coverage. For instance, whe
 
 # Conclusion
 
-
+Overall, we find that coloc + SuSiE is able to pull out information that using only coloc would miss. However, without a present eQTL signal, adding SuSiE yields no observed effect. Using more robust eQTL data will allow for researchers to find more shared causal variants between GWAS and eQTL. 
 
