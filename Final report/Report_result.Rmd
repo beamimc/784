@@ -213,8 +213,8 @@ By accounting for multiple genetic signals, SuSiE identified colocalizing signal
 
 ```{r angptl3-results, echo=FALSE, out.width="49%", fig.show="hold", fig.align="center", fig.cap="Regional association patterns and colocalization results at the ANGPTL3 locus."}
 knitr::include_graphics(c(
-  "results/PeiH/ANGPTL3/angptl3_ukb_regional_manhattan.png",
-  "results/PeiH/ANGPTL3/angptl3_ukb_pp_comparison.png"
+  "results/ANGPTL3/angptl3_ukb_regional_manhattan.png",
+  "results/ANGPTL3/angptl3_ukb_pp_comparison.png"
 ))
 ```
 
@@ -224,8 +224,8 @@ Both methods provided suggestive evidence of colocalization, but neither could c
 
 ```{r pcsk9-results, echo=FALSE, out.width="49%", fig.show="hold", fig.align="center", fig.cap="Regional association patterns and colocalization results at the ANGPTL3 locus."}
 knitr::include_graphics(c(
-  "results/PeiH/PCSK9/pcsk9_ukb_regional_manhattan.png",
-  "results/PeiH/PCSK9/pcsk9_ukb_pp_comparison.png"
+  "results/PCSK9/pcsk9_ukb_regional_manhattan.png",
+  "results/PCSK9/pcsk9_ukb_pp_comparison.png"
 ))
 ```
 
