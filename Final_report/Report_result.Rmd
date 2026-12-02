@@ -20,11 +20,38 @@ More recent approaches, such as SuSiE (Sum of Single Effects), aim to address th
 By combining LDL-C GWAS data with liver eQTL data, we aimed to identify genes whose expression may be involved in regulating LDL-C levels. Additionally, we investigated whether incorporating SuSiE into colocalization analysis improves the identification of shared causal variants compared with traditional colocalization approaches. 
 
 
-# Method
+# Methods
 
 ## Data
 
-For our data sources, we pulled LDL-C GWAS summary statistics from the Global Lipids Genetics Consortium, restricted to individuals of European ancestry. The European subset has a sample size of roughly 1.3 million. The liver eQTL summary statistics come from Karen Molhke's lab's liver eQTL meta-analysis which contains 1183 liver samples. There were 10 known LDL genes that we investigated: SORT1, HMGCR, FADS1, LDLR, ANGPTL3, PCSK9, APOB, APOE, LIPC, and CYP7A1. See the table below for the reasons why we chose each gene. Note that all of our code for this project can be found on our github at this link: https://github.com/beamimc/784/tree/main. The script that loads in the data is found at `download_data/download.sh`. 
+For our data sources, we pulled LDL-C GWAS summary statistics from the Global Lipids Genetics Consortium (Graham et al., 2021), restricted to individuals of European ancestry. The European subset has a sample size of roughly 1.3 million. The liver eQTL summary statistics come from Karen Mohlke's lab's liver eQTL meta-analysis which contains 1183 liver samples (Broadaway et al., 2024). There were 10 known LDL genes that we investigated: SORT1, HMGCR, FADS1, LDLR, ANGPTL3, PCSK9, APOB, APOE, LIPC, and CYP7A1. See the table below for the reasons why we chose each gene.
+
+The commands below download both datasets. 
+```{bash, eval = FALSE}
+OUTDIR="data" # directory where the raw data is stored
+cd "$OUTDIR"
+
+# LDL-C GWAS summary statistics (GLGC 2021, European ancestry, GRCh37)
+wget -c --tries=10 "https://csg.sph.umich.edu/willer/public/glgc-lipids2021/results/ancestry_specific/LDL_INV_EUR_HRC_1KGP3_others_ALL.meta.singlevar.results.gz"
+
+# Tabix index for the GWAS file
+wget -c --tries=10 "https://csg.sph.umich.edu/willer/public/glgc-lipids2021/results/ancestry_specific/LDL_INV_EUR_HRC_1KGP3_others_ALL.meta.singlevar.results.gz.tbi"
+
+# Liver eQTL meta-analysis marginal summary statistics (Mohlke lab)
+wget -c --tries=10 "ftp://mohlkeanon:anon@rc-ns-ftp.its.unc.edu/Liver_eQTL_Meta_Marginal_20240530.tar.gz"
+```
+
+The table below summarizes the two datasets.
+
+| | GWAS | eQTL |
+|:--|:--|:--|
+| Trait | LDL-C (inverse-normal transformed) | Gene expression in liver |
+| Source | Global Lipids Genetics Consortium (Graham et al., 2021) | Karen Mohlke lab liver eQTL meta-analysis (Broadaway et al., 2024) |
+| Samples | ~1.3 million, European ancestry | 1,183 liver samples from four studies: Germany (145), Schadt (555), Merck (322) and BLP (161) |
+| Genome build | GRCh37 (hg19) | GRCh37 (hg19) |
+| File | `LDL_INV_EUR_HRC_1KGP3_others_ALL.meta.singlevar.results.gz` | `Liver_eQTL_Meta_Marginal_20240530.tar.gz` (one file per chromosome) |
+
+Table: Summary of the GWAS and eQTL datasets.
 
 | Gene | Chr | Reason for selection |
 |:-----|:---:|:---------------------|
@@ -63,7 +90,7 @@ To test whether the LDL-C GWAS signal and the liver eQTL signal for each gene sh
 * $H_3$: association with both LDL-C and gene expression, but driven from two different causal variants
 * $H_4$: association with both LDL-C and gene expression driven from a shared casual variant
 
-We are most interested in $H_4$ which supports the variant affecting LDL-C through the gene's expression in the liver. Before running `coloc`, we matched SNPs between the two datasets by position and alleles, and aligned the effect sizes to the same effect allele (flipping the sign where the alleles were reversed). Because LDL-C in GLGC is inverse-normal transformed, we set the GWAS trait standard deviation to 1; for the eQTL, `coloc` estimated it from the sample size and minor allele frequency. We ran `coloc.abf()` with its default priors and considered a gene colocalized when the posterior probability of $H_4 > 0.8$. The code below shows this for the SORT1 gene.
+We are most interested in $H_4$ which supports the variant affecting LDL-C through the gene's expression in the liver. Before running `coloc`, we matched SNPs between the two datasets by position and alleles, and aligned the effect sizes to the same effect allele (flipping the sign where the alleles were reversed). Because LDL-C in GLGC is inverse-normal transformed, we set the GWAS trait standard deviation to 1, so `coloc` does not need the GWAS sample size. For the eQTL, `coloc` estimated the trait standard deviation from the sample size and minor allele frequency. The eQTL sample size varies across variants, so we passed the largest N in the region. We ran `coloc.abf()` with its default priors and considered a gene colocalized when the posterior probability of $H_4 > 0.8$. The code below shows this for the SORT1 gene.
  
 ```{r, eval = FALSE}
 library(coloc)
@@ -130,11 +157,15 @@ all_summaries <- list()
 
 One main limitation of `coloc` is that it assumes there is at most one causal variant per trait. This is not always true in practice and unfortunately `coloc` will not be able to uncover if there is more than one causal variant present. In order to combat this, we will run `coloc` with the addition of SuSiE. SuSiE stands for the sum of single effects and is an improvement on `coloc` as it allows for several causal variants per trait. It does this by identifying distinct signals (credible sets) in both GWAS and eQTL and then tests each pair of them using `coloc`. In order to identify the signals, we need to pre-specify a linkage disequilibrium (LD) matrix that matches the population of interest. For this project, we use British-ancestry LD matrices subsetted by Alkes Price group originally from the UK Biobank.
 
-The code to run SuSiE is a bit more complex than the above `coloc` code so we will not include that in this report. The main function that runs SuSiE is `coloc.susie()`. To see the code we ran, navigate to 01.coloc_susie_Marisa.R in our github (linked above). We ran this code on all 10 of our genes. Note that if no signals were found in eQTL, then SuSiE was not run for that gene as there are no pairs of GWAS x eQTL to match. 
+The code to run SuSiE is a bit more complex than the above `coloc` code so we will not include that in this report. The main function that runs SuSiE is `coloc.susie()`. To see the code we ran, navigate to 01.coloc_susie_Marisa.R in our github (see Code availability below). We ran this code on all 10 of our genes. Note that if no signals were found in eQTL, then SuSiE was not run for that gene as there are no pairs of GWAS x eQTL to match. 
 
 To visualize our results, we generated Manhattan plots for each of the 10 genes that display both the GWAS and eQTL signals. Additionally we generate colocalization posterior charts which show all of the tested pairs run in both `coloc.abf()` and `coloc.susie()`. The bars are shaded by the posterior probabilities of each of the 5 hypotheses detailed above.
 
 
+
+## Code availability
+
+All code for this project is available on GitHub at <https://github.com/beamimc/784>.
 
 # Results
 
@@ -398,5 +429,11 @@ Some genomic regions had substantial gaps in variant coverage. For instance, whe
 
 # Conclusion
 
-Overall, we find that coloc + SuSiE is able to pull out information that using only coloc would miss. However, without a present eQTL signal, adding SuSiE yields no observed effect. Using more robust eQTL data will allow for researchers to find more shared causal variants between GWAS and eQTL. 
+Overall, we find that coloc + SuSiE is able to pull out information that using only coloc would miss. However, without a present eQTL signal, adding SuSiE yields no observed effect. Using more robust eQTL data will allow for researchers to find more shared causal variants between GWAS and eQTL.
+
+# References
+
+Broadaway KA, Brotman SM, Rosen JD, Currin KW, Alkhawaja AA, Etheridge AS, et al. Liver eQTL meta-analysis illuminates potential molecular mechanisms of cardiometabolic traits. *American Journal of Human Genetics*. 2024;111(9):1899–1913. <https://doi.org/10.1016/j.ajhg.2024.07.017>. eQTL data from the Karen Mohlke lab: <https://mohlke.web.unc.edu/data/signal-based-liver-eqtl-meta-analysis-broadaway-et-al-ajhg-2024/>
+
+Graham SE, Clarke SL, Wu KH, Kanoni S, Zajac GJM, Ramdas S, et al. The power of genetic diversity in genome-wide association studies of lipids. *Nature*. 2021;600(7890):675–679. <https://doi.org/10.1038/s41586-021-04064-3>. GWAS data from the Global Lipids Genetics Consortium: `LDL_INV_EUR_HRC_1KGP3_others_ALL.meta.singlevar.results.gz` (<https://csg.sph.umich.edu/willer/public/glgc-lipids2021/results/ancestry_specific/LDL_INV_EUR_HRC_1KGP3_others_ALL.meta.singlevar.results.gz>) and its tabix index (<https://csg.sph.umich.edu/willer/public/glgc-lipids2021/results/ancestry_specific/LDL_INV_EUR_HRC_1KGP3_others_ALL.meta.singlevar.results.gz.tbi>) 
 

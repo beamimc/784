@@ -413,21 +413,78 @@ incorporating SuSiE into colocalization analysis improves the
 identification of shared causal variants compared with traditional
 colocalization approaches.</p>
 </div>
-<div id="method" class="section level1">
-<h1>Method</h1>
+<div id="methods" class="section level1">
+<h1>Methods</h1>
 <div id="data" class="section level2">
 <h2>Data</h2>
 <p>For our data sources, we pulled LDL-C GWAS summary statistics from
-the Global Lipids Genetics Consortium, restricted to individuals of
-European ancestry. The European subset has a sample size of roughly 1.3
-million. The liver eQTL summary statistics come from Karen Molhke’s
-lab’s liver eQTL meta-analysis which contains 1183 liver samples. There
-were 10 known LDL genes that we investigated: SORT1, HMGCR, FADS1, LDLR,
-ANGPTL3, PCSK9, APOB, APOE, LIPC, and CYP7A1. See the table below for
-the reasons why we chose each gene. Note that all of our code for this
-project can be found on our github at this link: <a href="https://github.com/beamimc/784/tree/main" class="uri">https://github.com/beamimc/784/tree/main</a>. The script
-that loads in the data is found at
-<code>download_data/download.sh</code>.</p>
+the Global Lipids Genetics Consortium (Graham et al., 2021), restricted
+to individuals of European ancestry. The European subset has a sample
+size of roughly 1.3 million. The liver eQTL summary statistics come from
+Karen Mohlke’s lab’s liver eQTL meta-analysis which contains 1183 liver
+samples (Broadaway et al., 2024). There were 10 known LDL genes that we
+investigated: SORT1, HMGCR, FADS1, LDLR, ANGPTL3, PCSK9, APOB, APOE,
+LIPC, and CYP7A1. See the table below for the reasons why we chose each
+gene.</p>
+<p>The commands below download both datasets.</p>
+<pre class="bash"><code>OUTDIR=&quot;data&quot; # directory where the raw data is stored
+cd &quot;$OUTDIR&quot;
+
+# LDL-C GWAS summary statistics (GLGC 2021, European ancestry, GRCh37)
+wget -c --tries=10 &quot;https://csg.sph.umich.edu/willer/public/glgc-lipids2021/results/ancestry_specific/LDL_INV_EUR_HRC_1KGP3_others_ALL.meta.singlevar.results.gz&quot;
+
+# Tabix index for the GWAS file
+wget -c --tries=10 &quot;https://csg.sph.umich.edu/willer/public/glgc-lipids2021/results/ancestry_specific/LDL_INV_EUR_HRC_1KGP3_others_ALL.meta.singlevar.results.gz.tbi&quot;
+
+# Liver eQTL meta-analysis marginal summary statistics (Mohlke lab)
+wget -c --tries=10 &quot;ftp://mohlkeanon:anon@rc-ns-ftp.its.unc.edu/Liver_eQTL_Meta_Marginal_20240530.tar.gz&quot;</code></pre>
+<p>The table below summarizes the two datasets.</p>
+<table>
+<caption>Summary of the GWAS and eQTL datasets.</caption>
+<colgroup>
+<col width="33%" />
+<col width="33%" />
+<col width="33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left"></th>
+<th align="left">GWAS</th>
+<th align="left">eQTL</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Trait</td>
+<td align="left">LDL-C (inverse-normal transformed)</td>
+<td align="left">Gene expression in liver</td>
+</tr>
+<tr class="even">
+<td align="left">Source</td>
+<td align="left">Global Lipids Genetics Consortium (Graham et al.,
+2021)</td>
+<td align="left">Karen Mohlke lab liver eQTL meta-analysis (Broadaway et
+al., 2024)</td>
+</tr>
+<tr class="odd">
+<td align="left">Samples</td>
+<td align="left">~1.3 million, European ancestry</td>
+<td align="left">1,183 liver samples from four studies: Germany (145),
+Schadt (555), Merck (322) and BLP (161)</td>
+</tr>
+<tr class="even">
+<td align="left">Genome build</td>
+<td align="left">GRCh37 (hg19)</td>
+<td align="left">GRCh37 (hg19)</td>
+</tr>
+<tr class="odd">
+<td align="left">File</td>
+<td align="left"><code>LDL_INV_EUR_HRC_1KGP3_others_ALL.meta.singlevar.results.gz</code></td>
+<td align="left"><code>Liver_eQTL_Meta_Marginal_20240530.tar.gz</code>
+(one file per chromosome)</td>
+</tr>
+</tbody>
+</table>
 <table>
 <caption>Known LDL-C genes investigated and the reason each was
 selected.</caption>
@@ -551,11 +608,14 @@ in the liver. Before running <code>coloc</code>, we matched SNPs between
 the two datasets by position and alleles, and aligned the effect sizes
 to the same effect allele (flipping the sign where the alleles were
 reversed). Because LDL-C in GLGC is inverse-normal transformed, we set
-the GWAS trait standard deviation to 1; for the eQTL, <code>coloc</code>
-estimated it from the sample size and minor allele frequency. We ran
-<code>coloc.abf()</code> with its default priors and considered a gene
-colocalized when the posterior probability of <span class="math inline">\(H_4 &gt; 0.8\)</span>. The code below shows this
-for the SORT1 gene.</p>
+the GWAS trait standard deviation to 1, so <code>coloc</code> does not
+need the GWAS sample size. For the eQTL, <code>coloc</code> estimated
+the trait standard deviation from the sample size and minor allele
+frequency. The eQTL sample size varies across variants, so we passed the
+largest N in the region. We ran <code>coloc.abf()</code> with its
+default priors and considered a gene colocalized when the posterior
+probability of <span class="math inline">\(H_4 &gt; 0.8\)</span>. The
+code below shows this for the SORT1 gene.</p>
 <pre class="r"><code>library(coloc)
 
 DIR   &lt;- &quot;/work/users/b/e/beacm/784/784&quot;
@@ -632,16 +692,20 @@ Price group originally from the UK Biobank.</p>
 <p>The code to run SuSiE is a bit more complex than the above
 <code>coloc</code> code so we will not include that in this report. The
 main function that runs SuSiE is <code>coloc.susie()</code>. To see the
-code we ran, navigate to 01.coloc_susie_Marisa.R in our github (linked
-above). We ran this code on all 10 of our genes. Note that if no signals
-were found in eQTL, then SuSiE was not run for that gene as there are no
-pairs of GWAS x eQTL to match.</p>
+code we ran, navigate to 01.coloc_susie_Marisa.R in our github (see Code
+availability below). We ran this code on all 10 of our genes. Note that
+if no signals were found in eQTL, then SuSiE was not run for that gene
+as there are no pairs of GWAS x eQTL to match.</p>
 <p>To visualize our results, we generated Manhattan plots for each of
 the 10 genes that display both the GWAS and eQTL signals. Additionally
 we generate colocalization posterior charts which show all of the tested
 pairs run in both <code>coloc.abf()</code> and
 <code>coloc.susie()</code>. The bars are shaded by the posterior
 probabilities of each of the 5 hypotheses detailed above.</p>
+</div>
+<div id="code-availability" class="section level2">
+<h2>Code availability</h2>
+<p>All code for this project is available on GitHub at <a href="https://github.com/beamimc/784" class="uri">https://github.com/beamimc/784</a>.</p>
 </div>
 </div>
 <div id="results" class="section level1">
@@ -899,6 +963,26 @@ variants to be excluded from the colocalization analysis.</p>
 </div>
 <div id="conclusion" class="section level1">
 <h1>Conclusion</h1>
+<p>Overall, we find that coloc + SuSiE is able to pull out information
+that using only coloc would miss. However, without a present eQTL
+signal, adding SuSiE yields no observed effect. Using more robust eQTL
+data will allow for researchers to find more shared causal variants
+between GWAS and eQTL.</p>
+</div>
+<div id="references" class="section level1">
+<h1>References</h1>
+<p>Broadaway KA, Brotman SM, Rosen JD, Currin KW, Alkhawaja AA,
+Etheridge AS, et al. Liver eQTL meta-analysis illuminates potential
+molecular mechanisms of cardiometabolic traits. <em>American Journal of
+Human Genetics</em>. 2024;111(9):1899–1913. <a href="https://doi.org/10.1016/j.ajhg.2024.07.017" class="uri">https://doi.org/10.1016/j.ajhg.2024.07.017</a>. eQTL data
+from the Karen Mohlke lab: <a href="https://mohlke.web.unc.edu/data/signal-based-liver-eqtl-meta-analysis-broadaway-et-al-ajhg-2024/" class="uri">https://mohlke.web.unc.edu/data/signal-based-liver-eqtl-meta-analysis-broadaway-et-al-ajhg-2024/</a></p>
+<p>Graham SE, Clarke SL, Wu KH, Kanoni S, Zajac GJM, Ramdas S, et
+al. The power of genetic diversity in genome-wide association studies of
+lipids. <em>Nature</em>. 2021;600(7890):675–679. <a href="https://doi.org/10.1038/s41586-021-04064-3" class="uri">https://doi.org/10.1038/s41586-021-04064-3</a>. GWAS data
+from the Global Lipids Genetics Consortium:
+<code>LDL_INV_EUR_HRC_1KGP3_others_ALL.meta.singlevar.results.gz</code>
+(<a href="https://csg.sph.umich.edu/willer/public/glgc-lipids2021/results/ancestry_specific/LDL_INV_EUR_HRC_1KGP3_others_ALL.meta.singlevar.results.gz" class="uri">https://csg.sph.umich.edu/willer/public/glgc-lipids2021/results/ancestry_specific/LDL_INV_EUR_HRC_1KGP3_others_ALL.meta.singlevar.results.gz</a>)
+and its tabix index (<a href="https://csg.sph.umich.edu/willer/public/glgc-lipids2021/results/ancestry_specific/LDL_INV_EUR_HRC_1KGP3_others_ALL.meta.singlevar.results.gz.tbi" class="uri">https://csg.sph.umich.edu/willer/public/glgc-lipids2021/results/ancestry_specific/LDL_INV_EUR_HRC_1KGP3_others_ALL.meta.singlevar.results.gz.tbi</a>)</p>
 </div>
 
 
