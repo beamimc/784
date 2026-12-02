@@ -1,0 +1,290 @@
+---
+title: "Investigating the genetic mechanisms underlying cardiovascular disease through GWAS–eQTL colocalization"
+author: "Abbey Skinner, Heming Pei, Bea Campillo, Marisa Lange"
+date: "2026-12-02"
+output: html_document
+---
+
+# Introduction
+
+High low-density lipoprotein cholesterol (LDL-C) is a known risk factor for cardiovascular disease. The liver plays a central role in regulating circulating LDL-C levels through processes such as LDL uptake and cholesterol metabolism. Therefore, identifying genes whose expression in the liver is associated with changes in LDL-C levels could help us understand the molecular mechanisms underlying cardiovascular disease and identify potential therapeutic targets.
+
+Genome Wide Association Studies (GWAS) are used to identify genomic variants (single nucleotide polymorphisms, SNPs) that are associated with a particular trait, for example, a disease or a quantitative phenotype (e.g. LDL). This method tests common variants among large populations of individuals and identify variants that occur at different frequencies or are associated with differences in the trait of interest. However, identifying the causal variants underlying GWAS associations is challenging. Due to linkage disequilibrium (LD), variants that are close to each other tend to be inherited together and are therefore often correlated.As a result, when one variant is associated with a trait, other variants in LD with it may also show an association, which makes it difficult to determine which specific variant is responsible one. 
+
+Another issue is that most variants fall in non-coding regions, so it is not trivial to assess which gene is being affected. Non-coding variants may fall within regulatory regions, such as enhancers or promoters, and influence the expression of genes located either nearby or further away. Additionally, an associated genomic region may contain several genes, making it difficult to identify the gene related to the GWAS signal.
+
+Non-coding variants often fall into regulatory regions and act into changing how much a gene is expressed. Expression quantitative trait loci (eQTLs) are genetic variants associated with differences in gene expression levels across individuals. By identifying eQTLs, we can investigate how genetic variation influences gene regulation. For example, a variant associated with LDL-C levels may also be associated with the expression of a gene in the liver.
+
+Colocalization analysis can be used to test whether a GWAS signal and an eQTL signal share the same causal variant. Traditional colocalization methods, such as COLOC, generally assume at most one causal variant for each trait within a genomic region. While this assumption can work well in regions with a single association signal, it can be problematic when multiple independent causal variants are present. In these cases, the presence of multiple signals can affect the colocalization results and potentially lead to incorrect conclusions.
+More recent approaches, such as SuSiE (Sum of Single Effects), aim to address this limitation by allowing multiple causal variants within a genomic region. When combined with colocalization analysis (SuSiE-coloc), this allows us to test whether GWAS and eQTL signals share causal variants while accounting for multiple signals in the region.
+By combining LDL-C GWAS data with liver eQTL data, we aimed to identify genes whose expression may be involved in regulating LDL-C levels. Additionally, we investigated whether incorporating SuSiE into colocalization analysis improves the identification of shared causal variants compared with traditional colocalization approaches. 
+
+
+# Method
+
+
+
+# Results
+
+## Overall Colocalization Results
+
+<!-- Table 1: Colocalization summary -->
+
+| Gene | Signal pairings tested (GWAS × eQTL) | coloc only: H4 > 0.8 | coloc + SuSiE: H4 > 0.8 |
+|:-----------|:-----------:|:-----------:|:-----------:|
+| ***SORT1*** | **1 (1 × 1)** | **Yes** | **Yes** |
+| *HMGCR* | 5 (5 × 1) | No  | No |
+| ***FADS1*** | **10 (5 × 2)** | **No** | **Yes** |
+| *LDLR* | 0 (10 × 0) | No | Not tested |
+| *ANGPTL3* | 1 (1 × 1) | No | No |
+| *PCSK9* | 0 (18 × 0) | No | Not tested |
+| *APOB* | 0 (9 × 0) | No | Not tested |
+| *APOE* | 0 (8 × 0) | No | Not tested |
+| ***LIPC*** | **4 (2 × 2)** | **No** | **Yes** |
+| *CYP7A1* | 0 (3 × 0) | No | Not tested |
+
+
+
+```{r coloc-summary, eval=FALSE, message=FALSE, warning=FALSE, include=FALSE}
+# Keep coloc_results_table.tsv in the same directory as this document.
+results <- read.delim("coloc_results_table.tsv", na.strings = "NA")
+
+# Display the maximum H4 across full SuSiE signal-pair comparisons.
+# Distinguish an unavailable comparison from an estimated H4.
+susie_h4 <- ifelse(
+  results$SuSiE_status == "Available",
+  sprintf("%.3f", results$SuSiE_H4),
+  results$SuSiE_status
+)
+
+report_table <- data.frame(
+  Gene = results$Gene,
+  `ABF SNPs` = format(results$ABF_N_SNPs, big.mark = ",", trim = TRUE),
+  `GWAS CS` = results$GWAS_CS,
+  `eQTL CS` = results$eQTL_CS,
+  `Signal pairs` = results$Signal_pairs,
+  `Coloc ABF H4` = sprintf("%.3f", results$ABF_H4),
+  `Coloc-SuSiE H4` = susie_h4,
+  check.names = FALSE
+)
+
+knitr::kable(
+  report_table,
+  caption = "Colocalization results across ten LDL-related loci.",
+  align = c("l", rep("r", 5), "r")
+)
+
+# *Note:* CS = credible set; H4 = posterior probability of a shared causal variant. Coloc-SuSiE H4 is the maximum among comparisons in which SuSiE was applied to both traits. The final presentation used H4 > 0.8 as the threshold for strong evidence. Signal counts for genes without complete fine-mapping output are taken from the group presentation. Not testable = no GWAS–eQTL credible-set pairs. Probabilities are rounded to three decimals. The separately reported GWAS-SuSiE versus marginal-eQTL comparisons (analysis B) are excluded from the full SuSiE column.
+```
+
+Colocalization analyses were conducted across ten established LDL-related genes (Table 1). Using traditional coloc, only SORT1 showed strong evidence of colocalization (H4 > 0.8). FADS1 and LIPC showed moderate evidence, with posterior probabilities of 0.756 and 0.767, respectively, but neither reached the specified threshold.
+
+Using coloc-SuSiE, a total of 21 GWAS–eQTL signal pairs were tested across five genes. Strong evidence of colocalization was identified for five signal pairs across three genes: SORT1, FADS1, and LIPC. Notably, two colocalizing signal pairs were identified for each of FADS1 and LIPC, whereas traditional coloc did not identify strong evidence of colocalization for either gene.
+
+ANGPTL3 showed suggestive evidence of colocalization under both approaches, with H4 values of 0.579 and 0.541 for traditional coloc and coloc-SuSiE, respectively. For the remaining five genes (LDLR, PCSK9, APOB, APOE, and CYP7A1), no eQTL credible sets were identified, precluding signal-level colocalization using the full coloc-SuSiE approach.
+
+## Comparison of Coloc ABF and Coloc-SuSiE
+
+<!-- Figure 1: Comparison of posterior probabilities -->
+
+```{r echo=FALSE, message=FALSE, warning=FALSE}
+library(ggplot2)
+library(dplyr)
+library(tidyr)
+
+results <- read.delim("coloc_results_table.tsv")
+
+plot_data <- results %>%
+  select(Gene, ABF_H4, SuSiE_H4) %>%
+  pivot_longer(
+    cols = c(ABF_H4, SuSiE_H4),
+    names_to = "Method",
+    values_to = "H4"
+  ) %>%
+  mutate(
+    Gene = factor(Gene, levels = rev(results$Gene)),
+    Method = factor(
+      Method,
+      levels = c("ABF_H4", "SuSiE_H4"),
+      labels = c("Coloc ABF", "Coloc-SuSiE")
+    ),
+    position = as.numeric(Gene) +
+      ifelse(Method == "Coloc ABF", 0.18, -0.18)
+  )
+
+p <- ggplot(plot_data,
+            aes(x = H4, y = position, fill = Method)) +
+
+  geom_col(
+    data = subset(plot_data, !is.na(H4)),
+    width = 0.30,
+    orientation = "y"
+  ) +
+
+  geom_vline(
+    xintercept = 0.8,
+    linetype = "dashed",
+    colour = "#B94747",
+    linewidth = 0.6
+  ) +
+
+  geom_text(
+    data = subset(plot_data, !is.na(H4)),
+    aes(label = sprintf("%.3f", H4)),
+    hjust = -0.2,
+    size = 3
+  ) +
+
+  geom_text(
+    data = subset(plot_data, is.na(H4)),
+    aes(x = 0.02, label = "NA"),
+    hjust = 0,
+    colour = "grey50",
+    size = 3
+  ) +
+
+  scale_fill_manual(
+    values = c(
+      "Coloc ABF" = "#547B9D",
+      "Coloc-SuSiE" = "#D49360"
+    )
+  ) +
+
+  scale_y_continuous(
+    breaks = seq_along(levels(plot_data$Gene)),
+    labels = levels(plot_data$Gene)
+  ) +
+
+  scale_x_continuous(
+    breaks = seq(0, 1, 0.2),
+    limits = c(0, 1.12),
+    expand = expansion(mult = c(0, 0))
+  ) +
+
+  labs(
+    x = "Posterior probability of colocalization (H4)",
+    y = NULL,
+    fill = NULL
+  ) +
+
+  theme_classic(base_size = 12) +
+
+  theme(
+    legend.position = "top",
+    axis.text.y = element_text(
+      face = "italic",
+      colour = "black"
+    ),
+    axis.text.x = element_text(colour = "black"),
+    axis.line.y = element_blank(),
+    axis.ticks.y = element_blank(),
+    panel.grid.major.x = element_line(
+      colour = "grey90",
+      linewidth = 0.3
+    )
+  )
+
+p
+```
+
+**Figure 1. Comparison of colocalization results between Coloc ABF and Coloc-SuSiE across ten LDL-related genes.** For Coloc ABF, H4 represents the region-level posterior probability of a shared causal variant. For Coloc-SuSiE, the maximum H4 across all tested GWAS–eQTL signal pairs is presented for each gene. The dashed line indicates the threshold of 0.8 for strong evidence of colocalization. NA indicates that no eQTL credible sets were identified and signal-level colocalization could not be performed.
+
+## Representative Locus-Level Results
+
+We grouped the genes based on the consistency of colocalization results across the two methods to illustrate the advantages and limitations of incorporating SuSiE under different genetic signal patterns:
+
+### SORT1: Consistent Colocalization across Methods
+
+```{r sort1-regional, echo=FALSE, fig.align="center", out.width="90%", fig.cap="Regional association plots for the SORT1 locus."}
+
+knitr::include_graphics("results/sort1_ukb_regional_manhattan.png")
+
+knitr::include_graphics("results/sort1_coloc_abf.png")
+
+```
+
+Both methods provided strong evidence of colocalization, suggesting that LDL cholesterol and liver SORT1 expression share a causal genetic variant.
+
+### FADS1 and LIPC: Additional Colocalizing Signals
+
+By accounting for multiple genetic signals, SuSiE identified colocalizing signals that were not detected by traditional coloc at the specified threshold.
+
+### ANGPTL3: Suggestive but Inconclusive Evidence
+
+```{r angptl3-results, echo=FALSE, out.width="49%", fig.show="hold", fig.align="center", fig.cap="Regional association patterns and colocalization results at the ANGPTL3 locus."}
+knitr::include_graphics(c(
+  "results/PeiH/ANGPTL3/angptl3_ukb_regional_manhattan.png",
+  "results/PeiH/ANGPTL3/angptl3_ukb_pp_comparison.png"
+))
+```
+
+Both methods provided suggestive evidence of colocalization, but neither could clearly distinguish between shared and distinct causal variants.
+
+### PCSK9 and CYP7A1: GWAS-Specific Association Patterns
+
+```{r pcsk9-results, echo=FALSE, out.width="49%", fig.show="hold", fig.align="center", fig.cap="Regional association patterns and colocalization results at the ANGPTL3 locus."}
+knitr::include_graphics(c(
+  "results/PeiH/PCSK9/pcsk9_ukb_regional_manhattan.png",
+  "results/PeiH/PCSK9/pcsk9_ukb_pp_comparison.png"
+))
+```
+
+Despite strong GWAS associations, limited liver eQTL signals prevented signal-level colocalization, highlighting the dependence of Coloc-SuSiE on the identification of credible sets for both traits.
+
+## Sensitivity Analysis and LD Diagnostics
+
+<!-- Figure: Sensitivity plots for representative loci -->
+
+```{r sort1-sensitivity, echo=FALSE, out.width="49%",fig.show="hold", fig.align="center", fig.cap="Sensitivity analysis for SORT1 using Coloc ABF (left) and Coloc-SuSiE (right)."}
+knitr::include_graphics(c(
+  "results/coloc_sort1_sensitivity.png",
+  "results/coloc_susie_sort1_sensitivity.png"
+))
+```
+
+Sensitivity analyses for SORT1 showed that the posterior probability of colocalization remained close to 1 across the tested range of prior probabilities (p12) using traditional coloc. Coloc-SuSiE was relatively more sensitive to lower prior probabilities, with H4 decreasing as p12 decreased. Nevertheless, both methods supported strong evidence of colocalization under the default prior and across a broad range of prior probabilities, suggesting that the findings for SORT1 were generally robust to prior specification.
+
+
+# Discussion
+
+## Importance of SuSiE in Colocalization Analyses
+
+When a dataset contained multiple signals, SuSiE was able to distinguish these signals before the application of `coloc`, allowing signals to be more directly compared between datasets. For genes such as *FADS1* and *LIPC*, incorporating SuSiE improved the ability of `coloc` to detect colocalizing signals between datasets.
+
+## When SuSiE Fine-Mapping Didn’t Improve `coloc` Analyses
+
+There were two main instances where incorporating SuSiE did not influence colocalization results:
+
+### 1. Either the GWAS or the eQTL data (or both) contained no signals.
+
+When no signals are present in at least one of the datasets, SuSiE cannot generate a credible set. In this instance, `coloc` cannot run using SuSiE because there are no credible sets to be used in colocalization analysis.
+
+### 2. Both the GWAS and the eQTL data only contained one signal.
+
+When there is only one signal present in each dataset, `coloc.susie` is reduced to essentially holding the assumption under `coloc.abf`, where there’s only one causal variant per trait. In this situation, the flexibility of SuSiE allowing for multiple signals provides no benefit.
+
+
+## Limitations
+
+### 1. Limited scale of analyses
+
+For this analysis, liver was the only tissue type analyzed. A larger scale analysis could include other tissue types relevant to LDL-C. Additionally, only 10 candidate genes were analyzed.
+
+### 2. European ancestry only
+
+This analysis was limited to individuals of European ancestry and thus cannot be generalized to other ancestry groups. 
+
+### 3. Small eQTL sample sizes
+
+The liver eQTL data were collected from only 1,183 participants (Broadaway et al., 2024). With a greater sample size, additional signals may be detected.
+
+### 4. Missing variant regions in datasets.
+
+Some genomic regions had substantial gaps in variant coverage. For instance, when analyzing the gene *APOE*, there were large gaps in variant coverage within $\pm$ 1 Mb of the TSS in the eQTL data. This missingness may cause candidate causal variants to be excluded from the colocalization analysis.
+ 
+
+
+# Conclusion
+
+
+
