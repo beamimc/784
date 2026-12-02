@@ -22,6 +22,118 @@ By combining LDL-C GWAS data with liver eQTL data, we aimed to identify genes wh
 
 # Method
 
+## Data
+
+For our data sources, we pulled LDL-C GWAS summary statistics from the Global Lipids Genetics Consortium, restricted to individuals of European ancestry. The European subset has a sample size of roughly 1.3 million. The liver eQTL summary statistics come from Karen Molhke's lab's liver eQTL meta-analysis which contains 1183 liver samples. There were 10 known LDL genes that we investigated: SORT1, HMGCR, FADS1, LDLR, ANGPTL3, PCSK9, APOB, APOE, LIPC, and CYP7A1. See the table below for the reasons why we chose each gene. Note that all of our code for this project can be found on our github at this link: https://github.com/beamimc/784/tree/main. The script that loads in the data is found at `download_data/download.sh`. 
+
+| Gene | Chr | Reason for selection |
+|:-----|:---:|:---------------------|
+| *SORT1* | 1 | A non-coding variant at the 1p13 locus changes *SORT1* expression in the liver and LDL-C levels, making it the classic positive control for liver eQTL colocalization. |
+| *HMGCR* | 5 | Encodes the rate-limiting enzyme of cholesterol synthesis and is the target of statins; common LDL-C variants act partly through alternative splicing. |
+| *FADS1* | 11 | Lies in a well-replicated lipid GWAS locus with strong liver eQTL signals, so it is a likely candidate for an expression-mediated effect. |
+| *LDLR* | 19 | Encodes the LDL receptor that clears LDL from the blood in the liver; mutations cause familial hypercholesterolemia. |
+| *ANGPTL3* | 1 | A liver-specific inhibitor of lipoprotein lipases whose loss of function lowers LDL-C; it is the target of the drug evinacumab. |
+| *PCSK9* | 1 | Promotes degradation of the LDL receptor; gain-of-function mutations cause familial hypercholesterolemia, and it is the target of PCSK9 inhibitors. |
+| *APOB* | 2 | Encodes the main structural protein of LDL particles and the ligand for the LDL receptor; its LDL-C effects are largely driven by coding variants. |
+| *APOE* | 19 | Mediates clearance of lipoprotein remnants, and its common protein isoforms (2/3/4) strongly change LDL-C levels. |
+| *LIPC* | 15 | Encodes hepatic lipase, which remodels lipoproteins in the liver and lies in an established lipid GWAS locus. |
+| *CYP7A1* | 8 | Encodes the rate-limiting enzyme that converts cholesterol to bile acids in the liver, a major route of cholesterol removal. |
+
+Table: Known LDL-C genes investigated and the reason each was selected.
+
+For each gene, we subset the GWAS and eQTL data to only look 1 MB upstream and downstream of the transcription start site (TSS). For the eQTL data, we then filtered by gene. See the example below for the SORT1 gene.
+
+```{r, eval = FALSE}
+# GWAS data subset:
+### Note: Gene 1. SORT1 (chr1, minus strand), hg19 TSS = 109940540, +- 1MB:
+{ zcat "$INDIR/LDL_INV_EUR_HRC_1KGP3_others_ALL.meta.singlevar.results.gz" | head -n1; tabix "$INDIR/LDL_INV_EUR_HRC_1KGP3_others_ALL.meta.singlevar.results.gz" 1:108940540-110940540; } > "$OUTDIR/gwas_ldl_sort1_region.tsv"
+
+# eQTL data subset:
+## Note: Gene 1. SORT1, chr1:
+tar -xzOf "$INDIR/Liver_eQTL_Meta_Marginal_20240530.tar.gz" "./chr1_marginal_summary_results.tsv" | awk -F'\t' 'NR==1 || ($4>=108940540 && $4<=110940540)' > "$OUTDIR/eqtl_liver_sort1_region.tsv"
+```
+
+## Colocalization with coloc
+
+To test whether the LDL-C GWAS signal and the liver eQTL signal for each gene share a causal variant, we used the Bayesian colocalization method in the R package `coloc`. For each region, `coloc` computes the posterior probability of five hypotheses:
+
+* $H_0$: no association with either LDL-C or gene expression
+* $H_1$: association with LDL-C only (GWAS)
+* $H_2$: association with gene expression only (eQTL)
+* $H_3$: association with both LDL-C and gene expression, but driven from two different causal variants
+* $H_4$: association with both LDL-C and gene expression driven from a shared casual variant
+
+We are most interested in $H_4$ which supports the variant affecting LDL-C through the gene's expression in the liver. Before running `coloc`, we matched SNPs between the two datasets by position and alleles, and aligned the effect sizes to the same effect allele (flipping the sign where the alleles were reversed). Because LDL-C in GLGC is inverse-normal transformed, we set the GWAS trait standard deviation to 1; for the eQTL, `coloc` estimated it from the sample size and minor allele frequency. We ran `coloc.abf()` with its default priors and considered a gene colocalized when the posterior probability of $H_4 > 0.8$. The code below shows this for the SORT1 gene.
+ 
+```{r, eval = FALSE}
+library(coloc)
+
+DIR   <- "/work/users/b/e/beacm/784/784"
+gene <- c("sort1")
+args  <- commandArgs(trailingOnly = TRUE)
+if (length(args) > 0) gene<- tolower(args)
+
+all_summaries <- list()
+
+  # ---- 1. Read files ----
+  eqtl <- read.delim(file.path(DIR, paste0("eqtl_liver_", gene, "_only.tsv")),
+                     stringsAsFactors = FALSE)
+  gwas <- read.delim(file.path(DIR, paste0("gwas_ldl_", gene, "_region.tsv")),
+                     stringsAsFactors = FALSE)
+  
+  # Keep needed columns with clear names (both files have N and SE)
+  eqtl <- data.frame(snp = eqtl$Variant, pos = eqtl$POS,
+                     eqtl_nea = eqtl$NEA, eqtl_ea = eqtl$EA, eqtl_eaf = eqtl$EAF,
+                     eqtl_beta = eqtl$Beta, eqtl_se = eqtl$SE, eqtl_n = eqtl$N)
+  gwas <- data.frame(rsid = gwas$rsID, pos = gwas$POS_b37,
+                     gwas_ref = gwas$REF, gwas_alt = gwas$ALT, gwas_af = gwas$POOLED_ALT_AF,
+                     gwas_beta = gwas$EFFECT_SIZE, gwas_se = gwas$SE, gwas_n = gwas$N)
+  
+  # ---- 2. Match SNPs by position + alleles, align GWAS to eQTL effect allele ----
+  m <- merge(eqtl, gwas, by = "pos")
+  same <- m$eqtl_nea == m$gwas_ref & m$eqtl_ea == m$gwas_alt
+  flip <- m$eqtl_nea == m$gwas_alt & m$eqtl_ea == m$gwas_ref
+  m <- m[same | flip, ]
+  flip <- flip[same | flip]
+  
+  # GWAS effect is for ALT; eQTL effect is for EA. Flip GWAS sign where ALT != EA.
+  m$gwas_beta <- ifelse(flip, -m$gwas_beta, m$gwas_beta)
+  
+  # Clean up: complete rows, positive SE, non-zero MAF, one row per SNP
+  m$gwas_maf <- pmin(m$gwas_af, 1 - m$gwas_af)
+  m$eqtl_maf <- pmin(m$eqtl_eaf, 1 - m$eqtl_eaf)
+  m <- m[complete.cases(m[, c("gwas_beta", "gwas_se", "eqtl_beta", "eqtl_se",
+                              "gwas_maf", "eqtl_maf")]), ]
+  m <- m[m$gwas_se > 0 & m$eqtl_se > 0 & m$gwas_maf > 0 & m$eqtl_maf > 0, ]
+  m <- m[!duplicated(m$snp), ]
+  m <- m[order(m$pos), ]
+  
+  cat("eQTL SNPs:", nrow(eqtl), " GWAS SNPs:", nrow(gwas),
+      " Matched:", nrow(m), " (allele-flipped:", sum(flip), ")\n")
+  
+  # ---- 3. Build coloc datasets ----
+  # GWAS: LDL is inverse-normal transformed, so sdY = 1
+  D1 <- list(beta = m$gwas_beta, varbeta = m$gwas_se^2,
+             snp = m$snp, position = m$pos,
+             type = "quant", sdY = 1, MAF = m$gwas_maf,
+             pvalues = 2 * pnorm(-abs(m$gwas_beta / m$gwas_se)))
+  # eQTL: coloc estimates sdY from N and MAF
+  D2 <- list(beta = m$eqtl_beta, varbeta = m$eqtl_se^2,
+             snp = m$snp, position = m$pos,
+             type = "quant", N = max(m$eqtl_n), MAF = m$eqtl_maf,
+             pvalues = 2 * pnorm(-abs(m$eqtl_beta / m$eqtl_se)))
+  
+  # ---- 4. Run coloc.abf (default priors) ----
+  res <- coloc.abf(dataset1 = D1, dataset2 = D2)
+  print(res)
+```
+
+One main limitation of `coloc` is that it assumes there is at most one causal variant per trait. This is not always true in practice and unfortunately `coloc` will not be able to uncover if there is more than one causal variant present. In order to combat this, we will run `coloc` with the addition of SuSiE. SuSiE stands for the sum of single effects and is an improvement on `coloc` as it allows for several causal variants per trait. It does this by identifying distinct signals (credible sets) in both GWAS and eQTL and then tests each pair of them using `coloc`. In order to identify the signals, we need to pre-specify a linkage disequilibrium (LD) matrix that matches the population of interest. For this project, we use British-ancestry LD matrices subsetted by Alkes Price group originally from the UK Biobank.
+
+The code to run SuSiE is a bit more complex than the above `coloc` code so we will not include that in this report. The main function that runs SuSiE is `coloc.susie()`. To see the code we ran, navigate to 01.coloc_susie_Marisa.R in our github (linked above). We ran this code on all 10 of our genes. Note that if no signals were found in eQTL, then SuSiE was not run for that gene as there are no pairs of GWAS x eQTL to match. 
+
+To visualize our results, we generated Manhattan plots for each of the 10 genes that display both the GWAS and eQTL signals. Additionally we generate colocalization posterior charts which show all of the tested pairs run in both `coloc.abf()` and `coloc.susie()`. The bars are shaded by the posterior probabilities of each of the 5 hypotheses detailed above.
+
 
 
 # Results
