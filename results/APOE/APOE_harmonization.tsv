@@ -1,3 +1,0 @@
-dataset	input	allele_matched	flipped	palindromic_dropped	duplicate_dropped	kept	in_region	after_N_filter
-GWAS	7399	7375	6344	1117	0	6258	35912	7399
-eQTL_marginal	3531	3509	1100	480	0	3029		
