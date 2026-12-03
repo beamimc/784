@@ -1,5 +1,0 @@
-analysis	gwas_signal	eqtl_signal	nsnps	gwas_top	eqtl_top	PP.H0.abf	PP.H1.abf	PP.H2.abf	PP.H3.abf	PP.H4.abf	call
-A_coloc.abf	GWAS_marginal	eQTL_marginal	4105	rs9297994	rs56350028	1.08e-122	0.676	5.04e-123	0.314	0.0101	inconclusive
-B_susie_x_isolated	GWAS_CS1	eQTL_marginal	4105	rs28483956	rs2977386	1.35e-25	0.67	6.26e-26	0.311	0.0186	inconclusive
-B_susie_x_isolated	GWAS_CS2	eQTL_marginal	4105	rs2634531	rs2977386	7.17e-15	0.675	3.34e-15	0.314	0.0118	inconclusive
-B_susie_x_isolated	GWAS_CS3	eQTL_marginal	4105	rs9297994	rs2977386	7.4e-185	0.676	3.44e-185	0.314	0.0101	inconclusive
