@@ -1,0 +1,11 @@
+analysis	gwas_signal	eqtl_signal	nsnps	gwas_top	eqtl_top	PP.H0.abf	PP.H1.abf	PP.H2.abf	PP.H3.abf	PP.H4.abf	call
+A_coloc.abf	GWAS_marginal	eQTL_marginal	3589	rs934197	rs312955	0	0.426	0	0.509	0.0647	inconclusive
+B_susie_x_isolated	GWAS_CS1	eQTL_marginal	3589	rs934197	rs312955	0	0.426	0	0.509	0.0647	inconclusive
+B_susie_x_isolated	GWAS_CS2	eQTL_marginal	3589	rs548145	rs312955	0	0.374	0	0.446	0.181	inconclusive
+B_susie_x_isolated	GWAS_CS3	eQTL_marginal	3589	rs533617	rs312955	3.27e-271	0.449	3.9e-271	0.536	0.0152	inconclusive
+B_susie_x_isolated	GWAS_CS4	eQTL_marginal	3589	rs661665	rs312955	1.25e-270	0.115	1.49e-270	0.136	0.749	inconclusive
+B_susie_x_isolated	GWAS_CS5	eQTL_marginal	3589	rs55640703	rs312955	2.22e-34	0.16	2.64e-34	0.19	0.651	inconclusive
+B_susie_x_isolated	GWAS_CS6	eQTL_marginal	3589	rs12720820	rs312955	2.02e-36	0.448	2.41e-36	0.535	0.0162	inconclusive
+B_susie_x_isolated	GWAS_CS7	eQTL_marginal	3589	rs12691188	rs312955	7.67e-37	0.448	9.16e-37	0.535	0.0165	inconclusive
+B_susie_x_isolated	GWAS_CS8	eQTL_marginal	3589	rs72785203	rs312955	2.42e-15	0.452	2.89e-15	0.54	0.00753	inconclusive
+B_susie_x_isolated	GWAS_CS9	eQTL_marginal	3589	rs907866	rs312955	1.97e-27	0.453	2.35e-27	0.541	0.00621	inconclusive
