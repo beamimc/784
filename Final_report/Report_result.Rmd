@@ -193,17 +193,20 @@ All code for this project is available on GitHub at <https://github.com/beamimc/
 
 
 ```{r coloc-summary, eval=FALSE, message=FALSE, warning=FALSE, include=FALSE}
+# Load the combined colocalization results for all ten genes.
 # Keep coloc_results_table.tsv in the same directory as this document.
 results <- read.delim("coloc_results_table.tsv", na.strings = "NA")
 
-# Display the maximum H4 across full SuSiE signal-pair comparisons.
-# Distinguish an unavailable comparison from an estimated H4.
+# Report the maximum H4 across all tested SuSiE signal pairs.
+# Distinguish unavailable comparisons from estimated probabilities.
 susie_h4 <- ifelse(
   results$SuSiE_status == "Available",
   sprintf("%.3f", results$SuSiE_H4),
   results$SuSiE_status
 )
 
+# Construct a summary table containing SNP counts, credible set counts,
+# signal pairings, and posterior probabilities from both methods.
 report_table <- data.frame(
   Gene = results$Gene,
   `ABF SNPs` = format(results$ABF_N_SNPs, big.mark = ",", trim = TRUE),
@@ -215,13 +218,19 @@ report_table <- data.frame(
   check.names = FALSE
 )
 
+# Generate a formatted table for the report.
 knitr::kable(
   report_table,
   caption = "Colocalization results across ten LDL-related loci.",
   align = c("l", rep("r", 5), "r")
 )
 
-# *Note:* CS = credible set; H4 = posterior probability of a shared causal variant. Coloc-SuSiE H4 is the maximum among comparisons in which SuSiE was applied to both traits. The final presentation used H4 > 0.8 as the threshold for strong evidence. Not testable = no GWAS–eQTL credible-set pairs. Probabilities are rounded to three decimals. The separately reported GWAS-SuSiE versus marginal-eQTL comparisons (analysis B) are excluded from the full SuSiE column.
+# CS = credible set; H4 = posterior probability of a shared causal variant.
+# Strong evidence of colocalization is defined as H4 > 0.8.
+# Not testable indicates that no GWAS-eQTL credible-set pairs were available.
+# Probabilities are rounded to three decimal places.
+# GWAS-SuSiE versus marginal-eQTL comparisons (analysis B) are excluded
+# from the full Coloc-SuSiE column.
 ```
 
 Colocalization analyses were conducted across ten established LDL-related genes (Table 1). Using traditional `coloc`, only *SORT1* showed strong evidence of colocalization (H4 > 0.8). *FADS1* and *LIPC* showed moderate evidence, with posterior probabilities of 0.756 and 0.767, respectively, but neither reached the specified threshold.
@@ -235,12 +244,15 @@ Using coloc-SuSiE, a total of 21 GWAS–eQTL signal pairs were tested across fiv
 <!-- Figure 1: Comparison of posterior probabilities -->
 
 ```{r echo=FALSE, message=FALSE, warning=FALSE}
+# Load packages for data manipulation and visualization.
 library(ggplot2)
 library(dplyr)
 library(tidyr)
 
+# Load the combined results across ten LDL-related genes.
 results <- read.delim("coloc_results_table.tsv")
 
+# Reshape the data into long format for comparison between methods.
 plot_data <- results %>%
   select(Gene, ABF_H4, SuSiE_H4) %>%
   pivot_longer(
@@ -249,25 +261,33 @@ plot_data <- results %>%
     values_to = "H4"
   ) %>%
   mutate(
+    # Preserve the original gene order from the summary table.
     Gene = factor(Gene, levels = rev(results$Gene)),
+
+    # Assign readable labels to the two colocalization methods.
     Method = factor(
       Method,
       levels = c("ABF_H4", "SuSiE_H4"),
       labels = c("Coloc ABF", "Coloc-SuSiE")
     ),
+
+    # Offset the bar positions to display both methods side by side.
     position = as.numeric(Gene) +
       ifelse(Method == "Coloc ABF", 0.18, -0.18)
   )
 
+# Create a horizontal grouped bar plot comparing H4 across genes.
 p <- ggplot(plot_data,
             aes(x = H4, y = position, fill = Method)) +
 
+  # Plot posterior probabilities for available comparisons.
   geom_col(
     data = subset(plot_data, !is.na(H4)),
     width = 0.30,
     orientation = "y"
   ) +
 
+  # Indicate the threshold for strong evidence of colocalization.
   geom_vline(
     xintercept = 0.8,
     linetype = "dashed",
@@ -275,6 +295,7 @@ p <- ggplot(plot_data,
     linewidth = 0.6
   ) +
 
+  # Label estimated posterior probabilities to three decimal places.
   geom_text(
     data = subset(plot_data, !is.na(H4)),
     aes(label = sprintf("%.3f", H4)),
@@ -282,6 +303,7 @@ p <- ggplot(plot_data,
     size = 3
   ) +
 
+  # Label untestable comparisons as NA rather than zero.
   geom_text(
     data = subset(plot_data, is.na(H4)),
     aes(x = 0.02, label = "NA"),
@@ -290,6 +312,7 @@ p <- ggplot(plot_data,
     size = 3
   ) +
 
+  # Assign distinct colors to the two methods.
   scale_fill_manual(
     values = c(
       "Coloc ABF" = "#547B9D",
@@ -297,23 +320,27 @@ p <- ggplot(plot_data,
     )
   ) +
 
+  # Display gene names at the center of each pair of bars.
   scale_y_continuous(
     breaks = seq_along(levels(plot_data$Gene)),
     labels = levels(plot_data$Gene)
   ) +
 
+  # Extend the x-axis slightly beyond 1 to accommodate value labels.
   scale_x_continuous(
     breaks = seq(0, 1, 0.2),
     limits = c(0, 1.12),
     expand = expansion(mult = c(0, 0))
   ) +
 
+  # Set axis and legend labels.
   labs(
     x = "Posterior probability of colocalization (H4)",
     y = NULL,
     fill = NULL
   ) +
 
+  # Apply a clean theme and italicize gene names.
   theme_classic(base_size = 12) +
 
   theme(
@@ -331,6 +358,7 @@ p <- ggplot(plot_data,
     )
   )
 
+# Display the final comparison plot.
 p
 ```
 
