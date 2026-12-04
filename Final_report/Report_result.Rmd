@@ -396,7 +396,7 @@ Sensitivity analyses for SORT1 showed that the posterior probability of colocali
 
 When a dataset contained multiple signals, SuSiE was able to distinguish these signals before the application of `coloc`, allowing signals to be more directly compared between datasets. For genes such as *FADS1* and *LIPC*, incorporating SuSiE improved the ability of `coloc` to detect colocalizing signals between datasets.
 
-## When SuSiE Fine-Mapping Didn’t Improve `coloc` Analyses
+## When SuSiE Fine-Mapping Did Not Improve `coloc` Analyses
 
 There were two main instances where incorporating SuSiE did not influence colocalization results:
 
@@ -406,7 +406,7 @@ When no signals are present in at least one of the datasets, SuSiE cannot genera
 
 ### 2. Both the GWAS and the eQTL data only contained one signal.
 
-When there is only one signal present in each dataset, `coloc.susie` follows the assumption of `coloc.abf`, where there’s only one causal variant per trait. In this situation, the flexibility of SuSiE allowing for multiple signals provides no benefit, and thus `coloc.abf` and `coloc.susie` may produce similar results.
+When there is only one signal present in each dataset, `coloc.susie` follows the assumption of `coloc.abf`, where there is only one causal variant per trait. In this situation, the flexibility of SuSiE allowing for multiple signals provides no benefit, and thus `coloc.abf` and `coloc.susie` may produce similar results.
 
 
 ## Limitations
