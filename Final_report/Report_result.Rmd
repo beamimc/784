@@ -9,7 +9,7 @@ output: html_document
 
 High low-density lipoprotein cholesterol (LDL-C) is a known risk factor for cardiovascular disease. The liver plays a central role in regulating circulating LDL-C levels through processes such as LDL uptake and cholesterol metabolism. Therefore, identifying genes whose expression in the liver is associated with changes in LDL-C levels could help us understand the molecular mechanisms underlying cardiovascular disease and identify potential therapeutic targets.
 
-Genome Wide Association Studies (GWAS) are used to identify genomic variants (single nucleotide polymorphisms, SNPs) that are associated with a particular trait, for example, a disease or a quantitative phenotype (e.g. LDL). This method tests common variants among large populations of individuals and identify variants that occur at different frequencies or are associated with differences in the trait of interest. However, identifying the causal variants underlying GWAS associations is challenging. Due to linkage disequilibrium (LD), variants that are close to each other tend to be inherited together and are therefore often correlated. As a result, when one variant is associated with a trait, other variants in LD with it may also show an association, which makes it difficult to determine which specific variant is responsible one. 
+Genome Wide Association Studies (GWAS) are used to identify genomic variants (single nucleotide polymorphisms, SNPs) that are associated with a particular trait, for example, a disease or a quantitative phenotype (e.g. LDL). This method tests common variants among large populations of individuals and identify variants that occur at different frequencies or are associated with differences in the trait of interest. However, identifying the causal variants underlying GWAS associations is challenging. Due to linkage disequilibrium (LD), variants that are close to each other tend to be inherited together and are therefore often correlated. As a result, when one variant is associated with a trait, other variants in LD with it may also show an association, which makes it difficult to determine which specific variant is responsible. 
 
 Another issue is that most variants fall in non-coding regions, so it is not trivial to assess which gene is being affected. Non-coding variants may fall within regulatory regions, such as enhancers or promoters, and influence the expression of genes located either nearby or further away. Additionally, an associated genomic region may contain several genes, making it difficult to identify the gene related to the GWAS signal.
 
@@ -70,7 +70,7 @@ The table below explains the reasoning for selecting the 10 genes that we are in
 
 Table: Known LDL-C genes investigated and the reason each was selected.
 
-For each gene, we subset the GWAS and eQTL data to only look 1 MB upstream and downstream of the transcription start site (TSS). For the eQTL data, we then filtered by gene. See the example below for the SORT1 gene.
+For each gene, we subset the GWAS and eQTL data to only look 1 Mb upstream and downstream of the transcription start site (TSS). For the eQTL data, we then filtered by gene. See the example below for the SORT1 gene.
 
 ```{r, eval = FALSE}
 # GWAS data subset:
@@ -90,7 +90,7 @@ To test whether the LDL-C GWAS signal and the liver eQTL signal for each gene sh
 * $H_1$: association with LDL-C only (GWAS)
 * $H_2$: association with gene expression only (eQTL)
 * $H_3$: association with both LDL-C and gene expression, but driven from two different causal variants
-* $H_4$: association with both LDL-C and gene expression driven from a shared casual variant
+* $H_4$: association with both LDL-C and gene expression driven from a shared causal variant
 
 We are most interested in $H_4$ which supports the variant affecting LDL-C through the gene's expression in the liver. Before running `coloc`, we matched SNPs between the two datasets by position and alleles, and aligned the effect sizes to the same effect allele (flipping the sign where the alleles were reversed). Because LDL-C in GLGC is inverse-normal transformed, we set the GWAS trait standard deviation to 1, so `coloc` does not need the GWAS sample size. For the eQTL, `coloc` estimated the trait standard deviation from the sample size and minor allele frequency. The eQTL sample size varies across variants, so we passed the largest N in the region. We ran `coloc.abf()` with its default priors and considered a gene colocalized when the posterior probability of $H_4 > 0.8$. The code below shows this for the SORT1 gene.
 
@@ -157,9 +157,9 @@ all_summaries <- list()
   print(res)
 ```
 
-One main limitation of `coloc` is that it assumes there is at most one causal variant per trait. This is not always true in practice as strong GWAS regions often contain several independen signals, and unfortunately `coloc` will not be able to uncover if there is more than one causal variant present. In order to combat this, we will run `coloc` with the addition of SuSiE. SuSiE is an improvement on `coloc` as it allows for several causal variants per trait. SuSiE first fine-maps each trait separately, using the linkage disequilibrium (LD) between SNPs to split the region into distinct signals (credible sets). SuSiE then tests every GWAS signal x eQTL signal pair for colocalization.
+One main limitation of `coloc` is that it assumes there is at most one causal variant per trait. This is not always true in practice as strong GWAS regions often contain several independent signals, and unfortunately `coloc` will not be able to uncover if there is more than one causal variant present. In order to combat this, we will run `coloc` with the addition of SuSiE. SuSiE is an improvement on `coloc` as it allows for several causal variants per trait. SuSiE first fine-maps each trait separately, using the linkage disequilibrium (LD) between SNPs to split the region into distinct signals (credible sets). SuSiE then tests every GWAS signal x eQTL signal pair for colocalization.
 
-SuSiE requires an LD matrix that matches the study population. We use precomputed LD matrices from abouut 337,000 unrelated Britisih-anestry UK Biobank participants, generated by the Alkes Price group. Before fine-mapping, we removed strand-ambiguous (A/T, C/G) SNPs, SNPs with minor allele frequency below 1% in either dataset, SNPs whose sample size was below 90% of the maximum, and SNPs inconsistent with the LD matrix. SuSiE was fit with up to 10 effects per trait, and `coloc.susie()` used its default priors  and the same posterior probability of $H_4 > 0.8$ threshold. If SuSiE found no credible set for the eQTL of a gene, there were no signal pairs to test, so only the `coloc.abf()` result is reported for that gene. The code is in `run_coloc_susie.R` on our GitHub.
+SuSiE requires an LD matrix that matches the study population. We use precomputed LD matrices from about 337,000 unrelated British-anestry UK Biobank participants, generated by the Alkes Price group. Before fine-mapping, we removed strand-ambiguous (A/T, C/G) SNPs, SNPs with minor allele frequency below 1% in either dataset, SNPs whose sample size was below 90% of the maximum, and SNPs inconsistent with the LD matrix. SuSiE was fit with up to 10 effects per trait, and `coloc.susie()` used its default priors and the same posterior probability of $H_4 > 0.8$ threshold. If SuSiE found no credible set for the eQTL of a gene, there were no signal pairs to test, so only the `coloc.abf()` result is reported for that gene. The code is in `run_coloc_susie.R` on our GitHub.
 
 To visualize our results, we generated Manhattan plots for each of the 10 genes that display both the GWAS and eQTL signals. Additionally we generate colocalization posterior charts which show all of the tested pairs run in both `coloc.abf()` and `coloc.susie()`. The bars are shaded by the posterior probabilities of each of the 5 hypotheses detailed above.
 
@@ -417,7 +417,7 @@ For this analysis, liver was the only tissue type analyzed. A larger scale analy
 
 ### 2. European ancestry only
 
-This analysis was limited to individuals of European ancestry and thus cannot be generalized to other ancestry groups. 
+This analysis was limited to individuals of European ancestry and thus may not generalized to other ancestry groups. 
 
 ### 3. Small eQTL sample sizes
 
