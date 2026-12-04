@@ -219,7 +219,7 @@ knitr::kable(
   align = c("l", rep("r", 5), "r")
 )
 
-# *Note:* CS = credible set; H4 = posterior probability of a shared causal variant. Coloc-SuSiE H4 is the maximum among comparisons in which SuSiE was applied to both traits. The final presentation used H4 > 0.8 as the threshold for strong evidence. Signal counts for genes without complete fine-mapping output are taken from the group presentation. Not testable = no GWAS–eQTL credible-set pairs. Probabilities are rounded to three decimals. The separately reported GWAS-SuSiE versus marginal-eQTL comparisons (analysis B) are excluded from the full SuSiE column.
+# *Note:* CS = credible set; H4 = posterior probability of a shared causal variant. Coloc-SuSiE H4 is the maximum among comparisons in which SuSiE was applied to both traits. The final presentation used H4 > 0.8 as the threshold for strong evidence. Not testable = no GWAS–eQTL credible-set pairs. Probabilities are rounded to three decimals. The separately reported GWAS-SuSiE versus marginal-eQTL comparisons (analysis B) are excluded from the full SuSiE column.
 ```
 
 Colocalization analyses were conducted across ten established LDL-related genes (Table 1). Using traditional coloc, only SORT1 showed strong evidence of colocalization (H4 > 0.8). FADS1 and LIPC showed moderate evidence, with posterior probabilities of 0.756 and 0.767, respectively, but neither reached the specified threshold.
