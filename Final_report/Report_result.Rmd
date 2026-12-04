@@ -404,7 +404,7 @@ There were two main instances where incorporating SuSiE did not substantially in
 
 ### 1. Either the GWAS or the eQTL data (or both) contained no detectable signals.
 
-When there are no detected signals in at least one of the datasets, SuSiE cannot generate any credible sets. In this instance, `coloc` cannot run using SuSiE because there are no credible sets to be used in colocalization analysis.
+When there are no signals detected in at least one of the datasets, SuSiE cannot generate any credible sets for that dataset. In this instance, `coloc` cannot run using SuSiE because there are no credible sets to be used in colocalization analysis. Because there were no detected eQTL signals for *LDLR*, *PCSK9*, *APOB*, *APOE*, and *CYP7A1*, `coloc` could not be run with SuSiE for these genes.
 
 ### 2. Both the GWAS and the eQTL data contained only one detectable signal.
 
