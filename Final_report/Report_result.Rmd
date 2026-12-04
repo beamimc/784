@@ -439,7 +439,7 @@ Overall, we find that `coloc` with SuSiE is able to pull out information that us
 
 Broadaway KA, Brotman SM, Rosen JD, Currin KW, Alkhawaja AA, Etheridge AS, et al. Liver eQTL meta-analysis illuminates potential molecular mechanisms of cardiometabolic traits. *American Journal of Human Genetics*. 2024;111(9):1899–1913. <https://doi.org/10.1016/j.ajhg.2024.07.017>. eQTL data from the Karen Mohlke lab: <https://mohlke.web.unc.edu/data/signal-based-liver-eqtl-meta-analysis-broadaway-et-al-ajhg-2024/>
 
-Giambartolomei C, Vukcevic D, Schadt EE, Franke L, Hingorani AD, et al. Bayesian Test for Colocalisation between Pairs of Genetic Association Studies Using Summary Statistics. *PLOS Genetics*, 2014;10(5): e1004383. <https://doi.org/10.1371/journal.pgen.1004383>
+Giambartolomei C, Vukcevic D, Schadt EE, Franke L, Hingorani AD, et al. Bayesian Test for Colocalisation between Pairs of Genetic Association Studies Using Summary Statistics. *PLOS Genetics*, 2014;10(5):e1004383. <https://doi.org/10.1371/journal.pgen.1004383>
 
 Graham SE, Clarke SL, Wu KH, Kanoni S, Zajac GJM, Ramdas S, et al. The power of genetic diversity in genome-wide association studies of lipids. *Nature*. 2021;600(7890):675–679. <https://doi.org/10.1038/s41586-021-04064-3>. GWAS data from the Global Lipids Genetics Consortium: `LDL_INV_EUR_HRC_1KGP3_others_ALL.meta.singlevar.results.gz` (<https://csg.sph.umich.edu/willer/public/glgc-lipids2021/results/ancestry_specific/LDL_INV_EUR_HRC_1KGP3_others_ALL.meta.singlevar.results.gz>) and its tabix index (<https://csg.sph.umich.edu/willer/public/glgc-lipids2021/results/ancestry_specific/LDL_INV_EUR_HRC_1KGP3_others_ALL.meta.singlevar.results.gz.tbi>) 
 
