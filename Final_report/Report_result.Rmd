@@ -396,7 +396,7 @@ Sensitivity analyses for *SORT1* showed that the posterior probability of coloca
 
 ## Importance of SuSiE in Colocalization Analyses
 
-When a dataset contained multiple signals, SuSiE was able to distinguish these signals by separating them into credible sets before the application of `coloc`, allowing signals to be more directly compared between datasets. For genes such as *FADS1* and *LIPC*, incorporating SuSiE improved the ability of `coloc` to detect colocalizing signals. For each of these two genes, incorporating SuSiE allowed `coloc` to identify two colocalizing signals, each with a higher PP.H4 than the initial, single `coloc.abf` estimate.
+When a dataset contained multiple signals, SuSiE was able to distinguish these signals by separating them into credible sets before the application of `coloc`, allowing signals to be more directly compared between datasets. For genes such as *FADS1* and *LIPC*, incorporating SuSiE improved the ability of `coloc` to detect colocalizing signals. For each of these two genes, incorporating SuSiE allowed `coloc` to identify two colocalizing signals, both with higher PP.H4 than the single regional `coloc.abf` estimate.
 
 ## When SuSiE Fine-Mapping Did Not Improve `coloc` Analyses
 
@@ -404,11 +404,11 @@ There were two main instances where incorporating SuSiE did not substantially in
 
 ### 1. Either the GWAS or the eQTL data (or both) contained no detectable signals.
 
-When there are no signals detected in at least one of the datasets, SuSiE cannot generate any credible sets for that dataset. In this instance, `coloc` cannot run using SuSiE because there are no credible sets to be used in colocalization analysis. Because there were no detected eQTL signals for *LDLR*, *PCSK9*, *APOB*, *APOE*, and *CYP7A1*, `coloc` could not be run with SuSiE for these genes.
+When there are no signals detected in at least one of the datasets, SuSiE cannot identify any credible sets for that dataset. In this instance, `coloc` cannot run using SuSiE because there are no credible sets to be used in colocalization analysis. Because there were no detected eQTL signals for *LDLR*, *PCSK9*, *APOB*, *APOE*, and *CYP7A1*, `coloc` could not be run with SuSiE for these genes.
 
 ### 2. Both the GWAS and the eQTL data contained only one detectable signal.
 
-When there is only one detected signal in each dataset, `coloc.susie` essentially follows the same single-causal-variant assumption as `coloc.abf`. In this situation, the flexibility of SuSiE allowing for multiple signals provides no benefit, and thus `coloc.abf` and `coloc.susie` may produce similar results.
+When there is only one detected signal in each dataset, the flexibility of SuSiE allowing for multiple signals provides no benefit, and thus `coloc.abf` and `coloc` with SuSiE may produce similar results. For both *SORT1* and *ANGPTL3*, only one credible set was identified from each of the eQTL and GWAS data. For both genes, the addition of SuSiE did not substantially change PP.H4.
 
 
 ## Limitations
