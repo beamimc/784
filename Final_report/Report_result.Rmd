@@ -406,7 +406,7 @@ When no signals are present in at least one of the datasets, SuSiE cannot genera
 
 ### 2. Both the GWAS and the eQTL data only contained one signal.
 
-When there is only one signal present in each dataset, `coloc.susie` is reduced to essentially holding the assumption under `coloc.abf`, where there’s only one causal variant per trait. In this situation, the flexibility of SuSiE allowing for multiple signals provides no benefit.
+When there is only one signal present in each dataset, `coloc.susie` follows the assumption of `coloc.abf`, where there’s only one causal variant per trait. In this situation, the flexibility of SuSiE allowing for multiple signals provides no benefit, and thus `coloc.abf` and `coloc.susie` may produce similar results.
 
 
 ## Limitations
