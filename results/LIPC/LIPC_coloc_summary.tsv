@@ -1,8 +1,8 @@
 analysis	gwas_signal	eqtl_signal	nsnps	gwas_top	eqtl_top	PP.H0.abf	PP.H1.abf	PP.H2.abf	PP.H3.abf	PP.H4.abf	call
-A_coloc.abf	GWAS_marginal	eQTL_marginal	4146	rs588136	rs1532085	8.51e-35	1.72e-26	1.16e-09	0.233	0.767	inconclusive
-B_susie_x_isolated	GWAS_CS1	eQTL_marginal	4146	rs588136	rs1532085	1.59e-35	7.33e-26	2.18e-10	1	6.35e-07	H3: distinct
-B_susie_x_isolated	GWAS_CS2	eQTL_marginal	4146	rs261291	rs1532085	3.55e-35	1.02e-27	4.85e-10	0.012	0.988	H4: shared
-C_susie_x_susie	GWAS_CS1	eQTL_CS1	4146	rs588136	rs588136	1.08e-26	4.99e-17	9.13e-13	0.0022	0.998	H4: shared
-C_susie_x_susie	GWAS_CS2	eQTL_CS1	4146	rs261291	rs588136	4.12e-22	1.19e-14	3.47e-08	1	2.38e-10	H3: distinct
-C_susie_x_susie	GWAS_CS1	eQTL_CS2	4146	rs588136	rs261290	4.72e-36	2.17e-26	2.18e-10	1	1.44e-12	H3: distinct
-C_susie_x_susie	GWAS_CS2	eQTL_CS2	4146	rs261291	rs261290	1.07e-35	3.07e-28	4.92e-10	0.0122	0.988	H4: shared
+A_coloc.abf	GWAS_marginal	eQTL_marginal	4132	rs588136	rs1532085	8.51e-35	1.72e-26	1.16e-09	0.233	0.767	inconclusive
+B_susie_x_isolated	GWAS_CS1	eQTL_marginal	4132	rs588136	rs1532085	1.6e-35	7.33e-26	2.19e-10	1	6.35e-07	H3: distinct
+B_susie_x_isolated	GWAS_CS2	eQTL_marginal	4132	rs261291	rs1532085	3.54e-35	1.01e-27	4.83e-10	0.0118	0.988	H4: shared
+C_susie_x_susie	GWAS_CS1	eQTL_CS1	4132	rs588136	rs588136	1.1e-26	5.04e-17	9.18e-13	0.00221	0.998	H4: shared
+C_susie_x_susie	GWAS_CS2	eQTL_CS1	4132	rs261291	rs588136	4.2e-22	1.2e-14	3.5e-08	1	2.4e-10	H3: distinct
+C_susie_x_susie	GWAS_CS1	eQTL_CS2	4132	rs588136	rs261290	4.8e-36	2.19e-26	2.19e-10	1	1.45e-12	H3: distinct
+C_susie_x_susie	GWAS_CS2	eQTL_CS2	4132	rs261291	rs261290	1.07e-35	3.05e-28	4.87e-10	0.0119	0.988	H4: shared
