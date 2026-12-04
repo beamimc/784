@@ -186,7 +186,7 @@ All code for this project is available on GitHub at <https://github.com/beamimc/
 | *ANGPTL3* | 1 (1 × 1) | No | No |
 | *PCSK9* | 0 (18 × 0) | No | Not tested |
 | *APOB* | 0 (9 × 0) | No | Not tested |
-| *APOE* | 0 (8 × 0) | No | Not tested |
+| *APOE* | 0 (9 × 0) | No | Not tested |
 | ***LIPC*** | **4 (2 × 2)** | **No** | **Yes** |
 | *CYP7A1* | 0 (3 × 0) | No | Not tested |
 
