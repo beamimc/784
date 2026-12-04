@@ -342,9 +342,9 @@ We grouped the genes based on the consistency of colocalization results across t
 
 ```{r sort1-regional, echo=FALSE, fig.align="center", out.width="90%", fig.cap="Regional association plots for the SORT1 locus."}
 
-knitr::include_graphics("../results/sort1_ukb_regional_manhattan.png")
+knitr::include_graphics("../results/SORT1/sort1_ukb_regional_manhattan.png")
 
-knitr::include_graphics("../results/sort1_coloc_abf.png")
+knitr::include_graphics("../results/SORT1/sort1_coloc_abf.png")
 
 ```
 
