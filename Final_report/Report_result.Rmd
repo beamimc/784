@@ -415,7 +415,7 @@ When there is only one signal present in each dataset, `coloc.susie` follows the
 
 ### 1. Limited scale of analyses
 
-For this analysis, liver was the only tissue type analyzed. A larger scale analysis could include other tissue types relevant to LDL-C. Additionally, only 10 candidate genes were analyzed.
+For this analysis, liver was the only tissue type analyzed. A larger-scale analysis could include other tissue types relevant to LDL-C. Additionally, only 10 candidate genes were analyzed.
 
 ### 2. European ancestry only
 
