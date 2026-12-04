@@ -14,7 +14,7 @@ FLANK=1000000
 # ============================================
 
 # ======== Files ========
-R_SCRIPT=/work/users/m/e/melange/bcb784_proj/scripts/coloc_susie/01.coloc_susie.R
+R_SCRIPT=/work/users/m/e/melange/bcb784_proj/scripts/coloc_susie/01.coloc_susieR.R
 LD_RDS=/work/users/m/e/melange/bcb784_proj/data/ld/ld_matrices/CYP7A1_ld.rds
 GWAS_FILE=/work/users/m/e/melange/bcb784_proj/data/subsetted_data/cyp7a1/gwas_ldl_cyp7a1_region.tsv
 EQTL_MARGINAL=/work/users/m/e/melange/bcb784_proj/data/subsetted_data/cyp7a1/eqtl_liver_cyp7a1_only.tsv
