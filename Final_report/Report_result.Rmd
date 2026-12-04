@@ -5,6 +5,8 @@ date: "2026-12-02"
 output: html_document
 ---
 
+AI Use Disclosure: AI tools were used to help with coding and formatting.
+
 # Introduction
 
 High low-density lipoprotein cholesterol (LDL-C) is a known risk factor for cardiovascular disease. The liver plays a central role in regulating circulating LDL-C levels through processes such as LDL uptake and cholesterol metabolism. Therefore, identifying genes whose expression in the liver is associated with changes in LDL-C levels could help us understand the molecular mechanisms underlying cardiovascular disease and identify potential therapeutic targets.
