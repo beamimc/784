@@ -417,7 +417,7 @@ For this analysis, liver was the only tissue type analyzed. A larger scale analy
 
 ### 2. European ancestry only
 
-This analysis was limited to individuals of European ancestry and thus may not generalized to other ancestry groups. 
+This analysis was limited to individuals of European ancestry and thus may not generalize to other ancestry groups. 
 
 ### 3. Small eQTL sample sizes
 
