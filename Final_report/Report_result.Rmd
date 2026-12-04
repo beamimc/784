@@ -441,19 +441,19 @@ When there is only one detected signal in each dataset, the flexibility of SuSiE
 
 ## Limitations
 
-### 1. Limited scale of analyses
+#### 1. Limited scale of analyses
 
 For this analysis, liver was the only tissue type analyzed. A larger-scale analysis could include other tissue types relevant to LDL-C. Additionally, only 10 candidate genes were analyzed.
 
-### 2. European ancestry only
+#### 2. European ancestry only
 
 This analysis was limited to individuals of European ancestry and thus may not generalize to other ancestry groups. 
 
-### 3. Small eQTL sample sizes
+#### 3. Small eQTL sample sizes
 
 The liver eQTL data were collected from 1,183 participants (Broadaway et al., 2024), which is relatively small compared to the GWAS sample size. With a greater eQTL sample size, additional signals may be detected.
 
-### 4. Missing variant regions in datasets
+#### 4. Missing variant regions in datasets
 
 Some genomic regions had substantial gaps in variant coverage. For instance, when analyzing the gene *APOE*, there were large gaps in variant coverage within $\pm$ 1 Mb of the TSS in the eQTL data. This missingness may cause candidate causal variants to be excluded from the colocalization analysis.
  
